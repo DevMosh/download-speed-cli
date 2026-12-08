@@ -1,0 +1,22 @@
+name: Tests
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the exact source commit
+        run: |
+          git init .
+          git remote add origin https://github.com/DevMosh/download-speed-cli.git
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Check Python syntax
+        run: python3 -m py_compile speedtest.py test_speedtest.py
+      - name: Unit tests and real loopback HTTP downloads
+        run: python3 -m unittest -v
